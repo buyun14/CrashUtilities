@@ -31,6 +31,8 @@ import top.theillusivec4.curios.api.CuriosApi;
 import java.util.*;
 import java.util.function.Consumer;
 
+import static com.darkere.crashutils.Translations.text;
+
 public class WorldUtils {
 
     public static List<ServerLevel> getWorldsFromDimensionArgument(CommandContext<CommandSourceStack> context) {
@@ -201,14 +203,14 @@ public class WorldUtils {
         NameAndId profile = Server.services().nameToIdCache().get(playerName).orElse(null);
         if (profile == null) {
             if(sourcePlayer != null)
-                CommandUtils.sendMessageToPlayer(sourcePlayer, "Cannot find Player");
+                sourcePlayer.sendSystemMessage(text("message.player_not_found"));
             return null;
         }
         otherPlayer = new FakePlayer(Server.getLevel(Level.OVERWORLD), new GameProfile(profile.id(), profile.name()));
         Optional<CompoundTag> nbt = Server.playerDataStorage.load(otherPlayer.nameAndId());
         if (nbt.isEmpty()) {
             if(sourcePlayer != null)
-                sourcePlayer.sendSystemMessage(CommandUtils.CreateTextComponent("Cannot load playerData"), false);
+                sourcePlayer.sendSystemMessage(text("message.player_data_unreadable"), false);
             return null;
         }
         otherPlayer.load(TagValueInput.create(CrashUtils.PROBLEM_COLLECTOR,otherPlayer.registryAccess(),nbt.get()));

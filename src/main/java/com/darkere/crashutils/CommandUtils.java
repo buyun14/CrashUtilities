@@ -13,7 +13,6 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.players.CachedUserNameToIdResolver;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import org.apache.logging.log4j.LogManager;
@@ -22,18 +21,15 @@ import org.apache.logging.log4j.Logger;
 import java.net.URI;
 import java.util.stream.Stream;
 
+import static com.darkere.crashutils.Translations.text;
+
 public class CommandUtils {
     private static final Logger LOGGER = LogManager.getLogger();
     public static final SuggestionProvider<CommandSourceStack> PROFILEPROVIDER = (ctx, builder) ->
         SharedSuggestionProvider.suggest(GetPlayerNames(ctx.getSource().getServer()), builder);
 
-    public static void sendNormalMessage(CommandSourceStack source, String msg, ChatFormatting color) {
-        MutableComponent text = CommandUtils.CreateTextComponent(msg);
-        Style style = Style.EMPTY;
-        text = text.setStyle(style);
-        text.withStyle(color);
-        MutableComponent finalText = text;
-        source.sendSuccess(() -> finalText, true);
+    public static void sendNormalMessage(CommandSourceStack source, MutableComponent message, ChatFormatting color) {
+        source.sendSuccess(() -> message.withStyle(color), true);
     }
 
 
@@ -43,7 +39,7 @@ public class CommandUtils {
         ClickEvent click = runDirectly ? new ClickEvent.RunCommand(command) : new ClickEvent.SuggestCommand(command);
         style = style.applyTo(style.withClickEvent(click));
 
-        HoverEvent hoverEvent = new HoverEvent.ShowText(CommandUtils.CreateTextComponent("Click to execute \u00A76" + command + "\u00A7r"));
+        HoverEvent hoverEvent = new HoverEvent.ShowText(text("message.click_command", Component.literal(command).withStyle(ChatFormatting.GOLD)));
         style = style.applyTo(style.withHoverEvent(hoverEvent));
         MutableComponent tex = text.setStyle(style);
         source.sendSuccess(()->tex, false);
@@ -65,17 +61,17 @@ public class CommandUtils {
 
     public static void sendFindTEMessage(CommandSourceStack source, Identifier res, int count, boolean ticking) {
         MutableComponent text = CommandUtils.CreateTextComponent(res.toString()).withStyle(ChatFormatting.AQUA);
-        text.append(CommandUtils.CreateTextComponent(" Count ").withStyle(ChatFormatting.DARK_RED));
+        text.append(text("message.count").withStyle(ChatFormatting.DARK_RED));
         text.append(CommandUtils.CreateTextComponent(Integer.toString(count)).withStyle(ChatFormatting.GREEN));
         if (ticking)
-            text.append(CommandUtils.CreateTextComponent(" ticking").withStyle(ChatFormatting.RED));
+            text.append(text("message.ticking").withStyle(ChatFormatting.RED));
         sendCommandMessage(source, text, "/cu tileentities find " + res.toString(), true);
 
     }
 
     public static void sendChunkEntityMessage(CommandSourceStack source, int count, BlockPos pos, ResourceKey<Level> type, boolean runDirectly) {
         MutableComponent text = CommandUtils.CreateTextComponent("- " + pos.toString()).withStyle(ChatFormatting.GREEN);
-        text.append(coloredComponent(" Count ", ChatFormatting.RED));
+        text.append(text("message.count").withStyle(ChatFormatting.RED));
         text.append(coloredComponent(Integer.toString(count), ChatFormatting.GREEN));
         ServerPlayer player = null;
         try {
@@ -108,7 +104,7 @@ public class CommandUtils {
     public static MutableComponent createURLComponent(String display, String url) {
         MutableComponent text = CommandUtils.CreateTextComponent(display);
         ClickEvent clickEvent = new ClickEvent.OpenUrl(URI.create(url));
-        HoverEvent hoverEvent = new HoverEvent.ShowText(CommandUtils.CreateTextComponent("Go to " + url));
+        HoverEvent hoverEvent = new HoverEvent.ShowText(text("message.click_url", url));
         Style style = Style.EMPTY;
         style = style.applyTo(style.withClickEvent(clickEvent));
         style = style.applyTo(style.withHoverEvent(hoverEvent));
@@ -120,7 +116,7 @@ public class CommandUtils {
         MutableComponent text = CommandUtils.CreateTextComponent(display);
         Style style = Style.EMPTY;
         ClickEvent clickEvent = new ClickEvent.CopyToClipboard(toCopy);
-        HoverEvent hoverEvent = new HoverEvent.ShowText(CommandUtils.CreateTextComponent("Copy Contents to Clipboard"));
+        HoverEvent hoverEvent = new HoverEvent.ShowText(text("message.click_copy"));
         style = style.applyTo(style.withClickEvent(clickEvent));
         style = style.applyTo(style.withHoverEvent(hoverEvent));
         text.setStyle(style);
@@ -132,7 +128,7 @@ public class CommandUtils {
         MutableComponent text = CommandUtils.CreateTextComponent(display);
         Style style = Style.EMPTY;
         ClickEvent clickEvent = new ClickEvent.RunCommand(command);
-        HoverEvent hoverEvent = new HoverEvent.ShowText(CommandUtils.CreateTextComponent("Click to execute \u00A76" + command + "\u00A7r"));
+        HoverEvent hoverEvent = new HoverEvent.ShowText(text("message.click_command", Component.literal(command).withStyle(ChatFormatting.GOLD)));
         style = style.applyTo(style.withClickEvent(clickEvent));
         style = style.applyTo(style.withHoverEvent(hoverEvent));
         text.setStyle(style);
@@ -140,9 +136,6 @@ public class CommandUtils {
         return text;
     }
 
-    public static void sendMessageToPlayer(Player player, String text){
-        player.sendSystemMessage(CommandUtils.CreateTextComponent(text));
-    }
     public static MutableComponent CreateTextComponent(String text){
         return Component.literal(text);
     }

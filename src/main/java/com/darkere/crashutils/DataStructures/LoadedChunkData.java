@@ -3,6 +3,7 @@ package com.darkere.crashutils.DataStructures;
 
 import com.darkere.crashutils.CommandUtils;
 import com.darkere.crashutils.CrashUtils;
+import com.darkere.crashutils.Translations;
 import com.darkere.crashutils.Screens.CUOption;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.commands.CommandSourceStack;
@@ -23,6 +24,8 @@ import net.minecraft.world.level.chunk.status.ChunkStatus;
 import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+
+import static com.darkere.crashutils.Translations.text;
 
 public class LoadedChunkData {
     Map<String, Set<ChunkPos>> chunksByTicketName = new HashMap<>();
@@ -119,16 +122,16 @@ public class LoadedChunkData {
 
     public void reply(CommandSourceStack source) {
         ticketsByLocation.forEach((name,locationticket)->{
-            source.sendSuccess(()->CommandUtils.CreateTextComponent(name + ": " + locationticket.count),true);
+            source.sendSuccess(()->text("command.chunk.state_count", Translations.chunkState(name), locationticket.count),true);
             locationticket.tickets.forEach((ticket,count)->{
                 source.sendSuccess(()->CommandUtils.CreateTextComponent("    " + ticket + ": " + count), true);
             });
         });
-        source.sendSuccess(()->CommandUtils.CreateTextComponent("Non-Ticking chunks have little to no performance impact. See the GUI and minecraft wiki for what each type represents."), false);
+        source.sendSuccess(()->text("command.chunk.hint"), false);
     }
 
     public void replyWithLocation(CommandSourceStack source, String word) throws CommandSyntaxException {
-        source.sendSuccess(()->CommandUtils.CreateTextComponent("Chunks with LocationType " + word), true);
+        source.sendSuccess(()->text("command.chunk.by_state", Translations.chunkState(word)), true);
         Set<ChunkPos> chunkPos = chunksByLocationType.get(word);
         if (chunkPos != null) {
             sendChunkPositions(source, chunkPos);
@@ -146,7 +149,7 @@ public class LoadedChunkData {
     public void replyWithTicket(CommandSourceStack source, String word) throws CommandSyntaxException {
         Set<ChunkPos> chunks = chunksByTicketName.get(word);
         if (chunks == null) return;
-        source.sendSuccess(()->CommandUtils.CreateTextComponent("Chunks with " + word + " Ticket"), true);
+        source.sendSuccess(()->text("command.chunk.by_ticket", word), true);
         sendChunkPositions(source, chunks);
     }
 

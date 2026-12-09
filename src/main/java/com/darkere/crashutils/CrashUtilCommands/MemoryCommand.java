@@ -15,6 +15,8 @@ import net.minecraft.network.chat.MutableComponent;
 
 import java.util.List;
 
+import static com.darkere.crashutils.Translations.text;
+
 public class MemoryCommand {
 
     public static ArgumentBuilder<CommandSourceStack, ?> register() {
@@ -26,7 +28,7 @@ public class MemoryCommand {
 
     private static int run(CommandContext<CommandSourceStack> context, int count) {
         if (!CrashUtils.SERVER_CONFIG.getMemoryChecker()) {
-            context.getSource().sendSuccess(()->CommandUtils.CreateTextComponent("Memory Checker not enabled in Config"), true);
+            context.getSource().sendSuccess(()->text("command.memory.disabled"), true);
             return 0;
         }
         List<MemoryChecker.MemoryCount> full = MemoryChecker.INSTANCE.counts;
@@ -59,7 +61,7 @@ public class MemoryCommand {
         }
         int usedpercent = (int) (percentUsed * 100);
         int allocatedpercent = (int) (percentTotal * 100);
-        text.append(CommandUtils.coloredComponent("] " + usedpercent + " % Used " + allocatedpercent + " % Allocated", ChatFormatting.WHITE));
+        text.append(text("command.memory.usage", usedpercent, allocatedpercent).withStyle(ChatFormatting.WHITE));
 
         return text;
     }

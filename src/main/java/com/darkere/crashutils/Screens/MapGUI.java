@@ -51,7 +51,7 @@ public class MapGUI extends CUContentPane {
         colormap.put("INACCESSIBLE", 0xff686868); //BLACK
         colormap.put("FULL", 0xff686868); //BLACK
         colormap.put("no_ticket", -6250336);//lighter Gray
-        RENDERTYPES = new CUDropDown(DropDownType.RENDERTYPES, screen, Arrays.stream(GridRenderType.values()).map(x -> x.type).collect(Collectors.toList()), GridRenderType.LOCATIONTYPE.type, -192, -105, 75);
+        RENDERTYPES = new CUDropDown(DropDownType.RENDERTYPES, screen, Arrays.stream(GridRenderType.values()).map(GridRenderType::name).toList(), GridRenderType.LOCATIONTYPE.name(), -192, -105, 75);
         TICKETS = new CUDropDown(DropDownType.TICKETS, screen, DataHolder.getLatestChunkData() == null ? new ArrayList<>() : new ArrayList<>(DataHolder.getLatestChunkData().getChunksByTicketName().keySet()), "all", -106, -105, 0);
         ENTITIES = new CUDropDown(DropDownType.ENTITIES, screen, DataHolder.getLatestEntityData() == null ? new ArrayList<>() : DataHolder.getLatestEntityData().getMap().keySet().stream().map(Identifier::toString).collect(Collectors.toList()), "all", -106, -105, 0);
         TILEENTITIES = new CUDropDown(DropDownType.TILEENTITIES, screen, DataHolder.getLatestTileEntityData() == null ? new ArrayList<>() : DataHolder.getLatestTileEntityData().getMap().keySet().stream().map(Identifier::toString).collect(Collectors.toList()), "all", -106, -105, 0);
@@ -215,34 +215,11 @@ public class MapGUI extends CUContentPane {
         return new ChunkPos(xiPos, yiPos);
     }
 
-    public String getNameForLocationType(String s) {
-        if (s == null) return "Nothing yet";
-        switch (s) {
-            case "ENTITY_TICKING":
-                return "Fully loaded and ticking (ENTITY_TICKING)";
-            case "TICKING":
-                return "Loaded but not ticking entities (TICKING)";
-            case "BORDER":
-                return "Loaded but not ticking (BORDER)";
-            case "INACCESSIBLE":
-                return "Loaded but not ticking (INACCESSIBLE)";
-            case "FULL":
-                return "Loaded but not ticking (FULL)";
-            case "PRIMED":
-                return "Prepared for loading (Chunk Primer)";
-            case "PARTIALLYGENERATED":
-                return "Partially generated";
-        }
-        return "???";
-    }
-
-
     public void updateSelection(DropDownType ddtype, String s) {
         if (s.equals("all")) s = "";
         switch (ddtype) {
             case RENDERTYPES:
-                GridRenderType type = GridRenderType.getTypeByName(s);
-                if (type == null) return;
+                GridRenderType type = GridRenderType.valueOf(s);
                 setRenderType(type);
                 setRenderFilter(null);
                 DataHolder.resetFilters();

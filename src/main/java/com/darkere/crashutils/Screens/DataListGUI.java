@@ -1,6 +1,5 @@
 package com.darkere.crashutils.Screens;
 
-import com.darkere.crashutils.CommandUtils;
 import com.darkere.crashutils.DataStructures.DataHolder;
 import com.darkere.crashutils.Network.DataRequestType;
 import com.darkere.crashutils.Screens.Types.DropDownType;
@@ -15,6 +14,8 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
 
 import java.util.Arrays;
+
+import static com.darkere.crashutils.Translations.text;
 
 public class DataListGUI extends CUContentPane {
     CUDropDown SELECTOR;
@@ -31,7 +32,7 @@ public class DataListGUI extends CUContentPane {
         screen.topDropDowns.add(SELECTOR);
         SELECTOR.setEnabled(true);
         loader.loadOrderedEntityList(false);
-        filterWidget = new EditBox(Minecraft.getInstance().font, centerX - 107, centerY - 104, 150, Minecraft.getInstance().font.lineHeight + 2, CommandUtils.CreateTextComponent("Filter")){
+        filterWidget = new EditBox(Minecraft.getInstance().font, centerX - 107, centerY - 104, 150, Minecraft.getInstance().font.lineHeight + 2, text("gui.filter")){
             @Override
             public boolean mouseClicked(MouseButtonEvent event,boolean doubleclick) {
                 if(event.button() == InputConstants.MOUSE_BUTTON_RIGHT)
@@ -40,6 +41,7 @@ public class DataListGUI extends CUContentPane {
                 return super.mouseClicked(event, doubleclick);
             }
         };
+        filterWidget.setHint(text("gui.filter"));
         filterWidget.setResponder(r -> loader.currentList.updateFilter(r));
     }
 

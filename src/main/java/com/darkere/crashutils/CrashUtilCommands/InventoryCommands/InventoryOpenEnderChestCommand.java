@@ -28,6 +28,8 @@ import javax.annotation.Nullable;
 import java.util.Objects;
 import java.util.Optional;
 
+import static com.darkere.crashutils.Translations.text;
+
 public class InventoryOpenEnderChestCommand {
 
     public static ArgumentBuilder<CommandSourceStack, ?> register() {
@@ -39,7 +41,7 @@ public class InventoryOpenEnderChestCommand {
 
     private static int openInventory(String playerName, CommandContext<CommandSourceStack> ctx) {
         if (!(ctx.getSource().getEntity() instanceof ServerPlayer)) {
-            ctx.getSource().sendFailure(CommandUtils.CreateTextComponent("You need to be a player to use this command, consider using \"cu inventory read\" instead"));
+            ctx.getSource().sendFailure(text("command.inventory.players_only"));
             return 0;
         }
         ServerPlayer sourcePlayer = (ServerPlayer) ctx.getSource().getEntity();

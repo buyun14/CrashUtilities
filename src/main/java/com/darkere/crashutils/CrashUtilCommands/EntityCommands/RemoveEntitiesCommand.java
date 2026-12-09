@@ -1,6 +1,5 @@
 package com.darkere.crashutils.CrashUtilCommands.EntityCommands;
 
-import com.darkere.crashutils.CommandUtils;
 import com.darkere.crashutils.WorldUtils;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.ArgumentBuilder;
@@ -19,6 +18,8 @@ import net.minecraft.world.entity.item.ItemEntity;
 
 import java.util.Collections;
 import java.util.List;
+
+import static com.darkere.crashutils.Translations.text;
 
 public class RemoveEntitiesCommand {
     private static final SuggestionProvider<CommandSourceStack> sugg = (ctx, builder) -> SharedSuggestionProvider.suggestResource(BuiltInRegistries.ENTITY_TYPE.keySet(), builder);
@@ -135,6 +136,6 @@ public class RemoveEntitiesCommand {
         counter++;
     }
     private static void respond(CommandContext<CommandSourceStack> context) {
-        context.getSource().sendSuccess(()->CommandUtils.CreateTextComponent("Removed " + counter + " Entities"), true);
+        context.getSource().sendSuccess(()->text("command.entity.removed", counter), true);
     }
 }

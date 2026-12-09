@@ -12,6 +12,8 @@ import net.minecraft.server.level.ServerLevel;
 import java.util.ArrayList;
 import java.util.List;
 
+import static com.darkere.crashutils.Translations.text;
+
 public class PlayerData {
     public List<String> playerNames = new ArrayList<>();
     public static final StreamCodec<ByteBuf, PlayerData> STREAM_CODEC = ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()).map(PlayerData::new, PlayerData::getData);
@@ -40,7 +42,7 @@ public class PlayerData {
         playerNames.remove(requestingPlayer);
         List<CUOption> list = new ArrayList<>();
         for (String name : playerNames) {
-            list.add(new CUOption(name, !Minecraft.getInstance().hasSingleplayerServer() && Minecraft.getInstance().getCurrentServer() != null && Minecraft.getInstance().getCurrentServer().playerList != null && Minecraft.getInstance().getCurrentServer().playerList.stream().map(Component::getString).anyMatch(name::equals) ? "( online)" : null));
+            list.add(new CUOption(name, !Minecraft.getInstance().hasSingleplayerServer() && Minecraft.getInstance().getCurrentServer() != null && Minecraft.getInstance().getCurrentServer().playerList != null && Minecraft.getInstance().getCurrentServer().playerList.stream().map(Component::getString).anyMatch(name::equals) ? text("gui.list.online") : null));
         }
         return list;
     }

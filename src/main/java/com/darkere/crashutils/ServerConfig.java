@@ -7,6 +7,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class ServerConfig {
+    static final String DEFAULT_CLEAR_TITLE = "ITEMCLEAR INCOMING!";
+    static final String DEFAULT_CLEAR_WARNING = "ITEMCLEAR IN % SECONDS";
 
 
     private ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
@@ -34,8 +36,8 @@ public class ServerConfig {
         maximum = builder.comment("Do a clear if there are more than X items").defineInRange("maximum", 1000, 0, Integer.MAX_VALUE);
         warnings = builder.comment("Chat warning, Comma separated, in seconds").define("warnings", "5,20");
         title = builder.comment("Run a Title command on first warning").define("title", true);
-        titletext = builder.comment("Text to display in TitleCommand").define("titletext", "ITEMCLEAR INCOMING!");
-        warningtext = builder.comment("Text to Display in Chat when Item. First % will be replaced by Value. In red, encased in [=== ").define("warningtext", "ITEMCLEAR IN % SECONDS");
+        titletext = builder.comment("Text to display in TitleCommand").define("titletext", DEFAULT_CLEAR_TITLE);
+        warningtext = builder.comment("Text to Display in Chat when Item. First % will be replaced by Value. In red, encased in [=== ").define("warningtext", DEFAULT_CLEAR_WARNING);
         builder.pop();
         builder.push("Memory Checker");
         builder.comment("Adds a Memory checker that reads currently used Memory. A command that reads out the last logged memory values, and a warning in logs when large amounts of memory get used in a small amount of time");

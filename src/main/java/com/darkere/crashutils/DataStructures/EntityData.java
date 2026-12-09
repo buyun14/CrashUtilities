@@ -3,6 +3,7 @@ package com.darkere.crashutils.DataStructures;
 import com.darkere.crashutils.CommandUtils;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.network.chat.Component;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
@@ -12,6 +13,8 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+
+import static com.darkere.crashutils.Translations.text;
 
 public class EntityData extends LocationData {
 
@@ -38,7 +41,7 @@ public class EntityData extends LocationData {
             map.entrySet().stream().filter(x -> x.getValue().size() != 0).sorted(Comparator.comparingInt(e -> e.getValue().size())).forEach((e) -> {
                 CommandUtils.sendFindEMessage(source, e.getKey(), e.getValue().size());
             });
-            CommandUtils.sendNormalMessage(source, total + " Entities", ChatFormatting.DARK_AQUA);
+            CommandUtils.sendNormalMessage(source, text("command.entity.total", total), ChatFormatting.DARK_AQUA);
 
         } else {
             sendEntityChunkMapCommand(source, res);
@@ -48,7 +51,7 @@ public class EntityData extends LocationData {
 
     private void sendEntityChunkMapCommand(CommandSourceStack source, Identifier res) {
         fillChunkMaps(res.toString());
-        CommandUtils.sendNormalMessage(source, res.toString(), ChatFormatting.DARK_BLUE);
+        CommandUtils.sendNormalMessage(source, Component.literal(res.toString()), ChatFormatting.DARK_BLUE);
         chunkMap.entrySet().stream().sorted(Map.Entry.comparingByValue(Comparator.comparingInt(List::size))).forEach((k) -> CommandUtils.sendChunkEntityMessage(source, k.getValue().size(), tpPos.get(k.getKey()).pos(), tpPos.get(k.getKey()).type(), true));
     }
 }

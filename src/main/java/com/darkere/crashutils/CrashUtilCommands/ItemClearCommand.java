@@ -1,7 +1,6 @@
 package com.darkere.crashutils.CrashUtilCommands;
 
 import com.darkere.crashutils.ClearItemTask;
-import com.darkere.crashutils.CommandUtils;
 import com.darkere.crashutils.CrashUtils;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.builder.ArgumentBuilder;
@@ -9,6 +8,8 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+
+import static com.darkere.crashutils.Translations.text;
 
 public class ItemClearCommand implements Command<CommandSourceStack> {
 
@@ -25,10 +26,10 @@ public class ItemClearCommand implements Command<CommandSourceStack> {
         if (CrashUtils.SERVER_CONFIG.getEnabled()) {
             ClearItemTask.INSTANCE.run();
             CrashUtils.runNextTick((world)->{
-                world.getServer().getPlayerList().broadcastSystemMessage(CommandUtils.CreateTextComponent(ClearItemTask.INSTANCE.lastCount + " Item Entities in World. Limit is set to " + CrashUtils.SERVER_CONFIG.getMaximum()),false);
+                world.getServer().getPlayerList().broadcastSystemMessage(text("command.item_clear.count", ClearItemTask.INSTANCE.lastCount, CrashUtils.SERVER_CONFIG.getMaximum()),false);
             });
         } else {
-            context.getSource().sendSuccess(()->CommandUtils.CreateTextComponent("ItemClears are not enabled in the config"), false);
+            context.getSource().sendSuccess(()->text("command.item_clear.disabled"), false);
         }
         return 1;
     }

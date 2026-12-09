@@ -15,6 +15,8 @@ import top.theillusivec4.curios.api.type.capability.ICuriosItemHandler;
 
 import java.util.Optional;
 
+import static com.darkere.crashutils.Translations.text;
+
 public class InventoryLookCommand {
 
     public static ArgumentBuilder<CommandSourceStack, ?> register() {
@@ -26,20 +28,20 @@ public class InventoryLookCommand {
 
     public static int printInventory(CommandContext<CommandSourceStack> context, String name) {
         WorldUtils.applyToPlayer(name, context.getSource().getServer(), (playerEntity) -> {
-            context.getSource().sendSuccess(()->CommandUtils.coloredComponent("Equipment", ChatFormatting.DARK_AQUA), true);
+            context.getSource().sendSuccess(()->text("command.inventory.equipment").withStyle(ChatFormatting.DARK_AQUA), true);
             Inventory.EQUIPMENT_SLOT_MAPPING.forEach((slot, equipmentSlot) -> {
                 var Item = playerEntity.getInventory().getItem(equipmentSlot.getIndex(Inventory.INVENTORY_SIZE));
                 if(!Item.isEmpty())
                     CommandUtils.sendItemInventoryRemovalMessage(context.getSource(),name,Item,"equipment",slot);
             });
-            context.getSource().sendSuccess(()->CommandUtils.coloredComponent("Inventory", ChatFormatting.DARK_AQUA), true);
+            context.getSource().sendSuccess(()->text("command.inventory.inventory").withStyle(ChatFormatting.DARK_AQUA), true);
             for (int i = 0; i < playerEntity.getInventory().getNonEquipmentItems().size(); i++) {
                 if (!playerEntity.getInventory().getNonEquipmentItems().get(i).isEmpty()) {
                     CommandUtils.sendItemInventoryRemovalMessage(context.getSource(), name, playerEntity.getInventory().getNonEquipmentItems().get(i), "inventory", i);
                 }
             }
             if (CrashUtils.curiosLoaded) {
-                context.getSource().sendSuccess(()->CommandUtils.coloredComponent("Curios", ChatFormatting.DARK_AQUA), true);
+                context.getSource().sendSuccess(()->text("command.inventory.curios").withStyle(ChatFormatting.DARK_AQUA), true);
                 Optional<ICuriosItemHandler> itemHandler = CuriosApi.getCuriosInventory(playerEntity);
                 ICuriosItemHandler handler = itemHandler.orElse(null);
                 handler.getCurios().forEach((k, v) -> {

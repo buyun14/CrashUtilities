@@ -25,6 +25,8 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 
+import static com.darkere.crashutils.Translations.text;
+
 public class RemoveFromInventorySlotCommand {
     private static final List<String> invTypes = new ArrayList<>(Arrays.asList("inventory", "armor", "offhand"));
     private static SuggestionProvider<CommandSourceStack> invtype;
@@ -90,9 +92,9 @@ public class RemoveFromInventorySlotCommand {
             success.set(true);
         });
         if(success.get()){
-            context.getSource().sendSuccess(()->text.get().append(CommandUtils.CreateTextComponent(" has been deleted from " + name + "'s InventorySlot")), true);
+            context.getSource().sendSuccess(()->text("command.inventory.removed", text.get(), name), true);
         } else {
-            context.getSource().sendSuccess(()->CommandUtils.CreateTextComponent("Failed to delete item from slot" + slot +  ", slot is empty?"), true);
+            context.getSource().sendSuccess(()->text("command.inventory.remove_failed", slot), true);
         }
 
         return 1;

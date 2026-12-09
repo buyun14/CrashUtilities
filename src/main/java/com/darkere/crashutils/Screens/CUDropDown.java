@@ -1,16 +1,17 @@
 package com.darkere.crashutils.Screens;
 
-import com.darkere.crashutils.CommandUtils;
 import com.darkere.crashutils.Screens.Types.DropDownType;
-import com.mojang.math.Transformation;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.network.chat.Component;
 import org.apache.commons.lang3.StringUtils;
 
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
+
+import static com.darkere.crashutils.Translations.text;
 
 public class CUDropDown {
     private List<String> allOptions;
@@ -40,8 +41,7 @@ public class CUDropDown {
     public CUDropDown(DropDownType type, CUScreen parent, List<String> options, String selected, int defaultXRenderOffset, int defaultYRenderOffset, int width) {
         this.type = type;
         this.parent = parent;
-        if (options == null) options = new ArrayList<>();
-        this.allOptions = options;
+        this.allOptions = options == null ? new ArrayList<>() : new ArrayList<>(options);
         if (!allOptions.contains(selected)) allOptions.add(selected);
         this.selected = selected;
         allOption = selected.equals("all");
@@ -49,7 +49,7 @@ public class CUDropDown {
         this.defaultYRenderOffset = defaultYRenderOffset;
         this.posX = parent.centerX + defaultXRenderOffset + 1;
         this.posY = parent.centerY + defaultYRenderOffset + 1;
-        this.options.addAll(options);
+        this.options.addAll(allOptions);
         this.options.remove(selected);
         if (width == 0) {
             variableLength = true;
@@ -57,10 +57,10 @@ public class CUDropDown {
         } else {
             this.width = width;
         }
-        widget = new EditBox(Minecraft.getInstance().font, this.posX, this.posY, this.width, height, CommandUtils.CreateTextComponent(selected));
-        widget.setValue(selected);
+        widget = new EditBox(Minecraft.getInstance().font, this.posX, this.posY, this.width, height, Component.literal(label(selected)));
+        widget.setValue(label(selected));
         widget.moveCursorToStart(false);
-        maxOffset = options.size() - fitOnScreen;
+        maxOffset = this.options.size() - fitOnScreen;
         if (maxOffset < 0) maxOffset = 0;
 
     }
@@ -70,12 +70,19 @@ public class CUDropDown {
     }
 
     public void render(GuiGraphicsExtractor guiGraphics, int centerX, int centerY) {
+        if (!isEnabled) return;
         guiGraphics.pose().pushMatrix();
         posX = centerX + defaultXRenderOffset + 1;
         posY = centerY + defaultYRenderOffset + 1;
-        if (!isEnabled) return;
         List<FillMany.ColoredRectangle> list = new ArrayList<>();
         strings = new ArrayList<>();
+        if (!expanded) {
+            String selectedLabel = label(selected);
+            if (!selectedLabel.equals(widget.getValue())) {
+                widget.setValue(selectedLabel);
+                widget.moveCursorToStart(false);
+            }
+        }
         widget.extractRenderState(guiGraphics, posX, posY, 0);
 
         if (expanded) {
@@ -90,7 +97,7 @@ public class CUDropDown {
             }
             for (int i = 0; i < fits; i++) {
                 list.add(new FillMany.ColoredRectangle(posX, posY + (i + 1) * height, posX + width, posY + (i + 1) * height + height, colored ? 0xFF686868 : 0xFFA8A8A8));
-                strings.add(new FillMany.Text(posX + 4, posY + (i + 1) * height + 2, options.get(i + currentOffset), -1));
+                strings.add(new FillMany.Text(posX + 4, posY + (i + 1) * height + 2, label(options.get(i + currentOffset)), -1));
                 colored = !colored;
             }
         }
@@ -105,16 +112,18 @@ public class CUDropDown {
 
     public void updateFilter() {
         if (!isEnabled) return;
-        String f = widget.getValue();
+        String filter = widget.getValue().toLowerCase(Locale.ROOT);
         options.clear();
         options.addAll(allOptions);
-        if (allOption) options.add("all");
-        if (!f.equals("all")) {
+        if (allOption && !options.contains("all")) options.add("all");
+        if (!filter.equals("all") && !filter.equals(label("all").toLowerCase(Locale.ROOT))) {
             options.removeIf(option -> {
+                String label = label(option).toLowerCase(Locale.ROOT);
                 if (option.startsWith("[")) {
                     option = option.substring(option.indexOf("]") + 2);
                 }
-                return !option.startsWith(f) && !StringUtils.substringAfter(option, ":").startsWith(f);
+                option = option.toLowerCase(Locale.ROOT);
+                return !label.startsWith(filter) && !option.startsWith(filter) && !StringUtils.substringAfter(option, ":").startsWith(filter);
             });
         }
         maxOffset = options.size() - fitOnScreen;
@@ -137,13 +146,24 @@ public class CUDropDown {
 
     private void updateWidth() {
         if (!allOptions.isEmpty()) {
-            String longest = allOptions.stream().max(Comparator.comparingInt(String::length)).orElseGet(() -> "minecraft:baselength");
-            width = Minecraft.getInstance().font.width(longest) + 4;
+            var font = Minecraft.getInstance().font;
+            width = allOptions.stream().map(this::label).mapToInt(font::width).max().orElse(0) + 8;
         } else {
             width = 30;
         }
         if (widget != null)
             widget.setWidth(width);
+    }
+
+    private String label(String option) {
+        if (option.equals("all")) return text("gui.all").getString();
+        if (option.isEmpty()) return text("gui.none").getString();
+        String id = option.toLowerCase(Locale.ROOT);
+        return switch (type) {
+            case RENDERTYPES -> text("gui.map.mode." + id).getString();
+            case SELECTOR -> text("gui.list." + id).getString();
+            default -> option;
+        };
     }
 
     public void updateOptions(List<String> strings) {
@@ -195,11 +215,11 @@ public class CUDropDown {
                 se /= 11;
                 if (options.size() >= se) {
                     if (!alwaysExpanded) {
-                        if (!selected.isEmpty()) {
+                        if (!selected.isEmpty() && !options.contains(selected)) {
                             options.add(selected);
                         }
                         selected = options.get(se - 1 + currentOffset);
-                        widget.setValue(selected);
+                        widget.setValue(label(selected));
                         options.remove(selected);
                         parent.updateSelection(type, selected);
                     } else {

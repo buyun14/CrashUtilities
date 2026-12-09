@@ -2,6 +2,7 @@ package com.darkere.crashutils.Screens;
 
 import com.darkere.crashutils.CommandUtils;
 import com.darkere.crashutils.CrashUtils;
+import com.darkere.crashutils.Translations;
 import com.darkere.crashutils.DataStructures.DataHolder;
 import com.darkere.crashutils.Network.DataRequestType;
 import com.darkere.crashutils.Network.Network;
@@ -24,8 +25,11 @@ import net.minecraft.world.level.Level;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
+
+import static com.darkere.crashutils.Translations.text;
 
 public class CUScreen extends Screen {
 
@@ -49,7 +53,7 @@ public class CUScreen extends Screen {
     static boolean keep = false;
 
     public CUScreen(ResourceKey<Level> worldKey, BlockPos position) {
-        super(CommandUtils.CreateTextComponent("CUScreen"));
+        super(text("gui.title"));
         dim = worldKey;
         initial = position;
 
@@ -65,14 +69,11 @@ public class CUScreen extends Screen {
             contentGUI = new MapGUI(this, dim, initial);
             DataHolder.setRequestType(DataRequestType.LOADEDCHUNKDATA);
         }
-        List<String> updateButtonText = new ArrayList<>();
-        updateButtonText.add("Requesting data every " + contentGUI.updateSpeed + " seconds");
-        updateButtonText.add("Scroll to change update Speed");
         updateButton = new CUButton(centerX + 174, centerY - 103, 20, 10, CommandUtils.CreateTextComponent(String.valueOf(contentGUI.updateSpeed)),
             (x) -> {
                 contentGUI.shouldUpdate = !contentGUI.shouldUpdate;
                 contentGUI.setUpdateSpeed();
-            }, updateButtonText);
+            }, () -> List.of(text("gui.update_interval", contentGUI.updateSpeed), text("gui.update_scroll")));
         this.addWidget(updateButton);
         backButton = new CUButton(centerX + 145, centerY - 103, 20, 10, CommandUtils.CreateTextComponent("<-"),
             button -> {
@@ -80,7 +81,7 @@ public class CUScreen extends Screen {
                     ((DataListGUI) contentGUI).loader.goBack();
                 else if (contentGUI instanceof MapGUI)
                     ((MapGUI) contentGUI).goTo(((MapGUI) contentGUI).initial);
-            }, contentGUI instanceof MapGUI ? "Return to player" : "Go Back") {
+            }, () -> List.of(text(contentGUI instanceof MapGUI ? "gui.back_to_player" : "gui.back"))) {
             @Override
             public boolean isActive() {
                 if (contentGUI instanceof DataListGUI)
@@ -118,42 +119,22 @@ public class CUScreen extends Screen {
     }
 
     private void renderToolTips(GuiGraphicsExtractor guiGraphics, int mx, int my) {
-        List<Component> tooltips = new ArrayList<>();
-//        tooltips.add(CommandUtils.CreateTextComponent("X:"+ mx + " Y:" + my));
-        if (contentGUI.isMouseOver(mx, my, centerX, centerY)) {
-            if (contentGUI instanceof MapGUI gui) {
-                ChunkPos chunkPos = gui.getChunkFor(mx, my);
-                tooltips.add(CommandUtils.CreateTextComponent("Chunk: X: " + chunkPos.x() + " Z: " + chunkPos.z()));
-                String loc = gui.getLocFor(mx, my);
-                tooltips.add(CommandUtils.CreateTextComponent("State: " + gui.getNameForLocationType(loc)));
-                StringBuilder builder = new StringBuilder();
-                switch (gui.type) {
-                    case TICKET:
-                    case LOCATIONTYPE:
-                        builder.append("Tickets: ");
-                        String tickets = gui.getTicketsFor(mx, my);
-                        builder.append(tickets == null ? "None" : tickets);
-                        break;
-                    case ENTITIES:
-                        builder.append("Entities: ");
-                        String entities = gui.getEntityCountFor(mx, my);
-                        builder.append(entities == null ? "None" : entities);
-                        break;
-                    case TILEENTITIES:
-                        builder.append("Tileentities: ");
-                        String tileEntities = gui.getTileEntityCountFor(mx, my);
-                        builder.append(tileEntities == null ? "None" : tileEntities);
-                        break;
-                }
+        if (!(contentGUI instanceof MapGUI gui) || !contentGUI.isMouseOver(mx, my, centerX, centerY)) return;
 
-                tooltips.add(CommandUtils.CreateTextComponent(builder.toString()));
-                tooltips.add(CommandUtils.CreateTextComponent("(Double click to teleport)"));
-            }
-        }
-
-        if (!tooltips.isEmpty()) {
-            guiGraphics.setTooltipForNextFrame( Minecraft.getInstance().font,tooltips, Optional.empty(), mx, my);
-        }
+        ChunkPos chunkPos = gui.getChunkFor(mx, my);
+        var none = text("gui.none");
+        Component details = switch (gui.type) {
+            case TICKET, LOCATIONTYPE -> text("gui.chunk.tickets", Objects.requireNonNullElse(gui.getTicketsFor(mx, my), none));
+            case ENTITIES -> text("gui.chunk.entities", Objects.requireNonNullElse(gui.getEntityCountFor(mx, my), none));
+            case TILEENTITIES -> text("gui.chunk.tileentities", Objects.requireNonNullElse(gui.getTileEntityCountFor(mx, my), none));
+        };
+        var tooltips = List.of(
+                text("gui.chunk.position", chunkPos.x(), chunkPos.z()),
+                text("gui.chunk.state", Translations.chunkState(gui.getLocFor(mx, my))),
+                details,
+                text("gui.chunk.teleport")
+        );
+        guiGraphics.setTooltipForNextFrame(Minecraft.getInstance().font, tooltips, Optional.empty(), mx, my);
     }
 
     private void renderTabs(GuiGraphicsExtractor guiGraphics) {

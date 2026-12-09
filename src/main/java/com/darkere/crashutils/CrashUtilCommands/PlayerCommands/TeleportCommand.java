@@ -17,6 +17,8 @@ import net.minecraft.server.level.ServerPlayer;
 
 import java.util.concurrent.atomic.AtomicReference;
 
+import static com.darkere.crashutils.Translations.text;
+
 public class TeleportCommand implements Command<CommandSourceStack> {
     private static final TeleportCommand cmd = new TeleportCommand();
 
@@ -69,7 +71,7 @@ public class TeleportCommand implements Command<CommandSourceStack> {
 
         }
         if (playerName == null) {
-            context.getSource().sendFailure(CommandUtils.CreateTextComponent("player to teleport not specified"));
+            context.getSource().sendFailure(text("command.teleport.missing_player"));
             return 0;
         }
 
@@ -83,7 +85,7 @@ public class TeleportCommand implements Command<CommandSourceStack> {
                 if (!WorldUtils.applyToPlayer(otherPlayerName, context.getSource().getServer(), fakePlayer -> {
                     offlinePlayerPos.set(fakePlayer.getOnPos());
                 })) {
-                    context.getSource().sendFailure(CommandUtils.CreateTextComponent("Unable to load target players data"));
+                    context.getSource().sendFailure(text("command.teleport.target_data"));
                     return 0;
                 }
                 pos = offlinePlayerPos.get();
@@ -101,14 +103,14 @@ public class TeleportCommand implements Command<CommandSourceStack> {
                 fakePlayer.setPos(finalPos.getX(), finalPos.getY(), finalPos.getZ());
                 fakePlayer.setLevel(finalDestWorld);
             })) {
-                context.getSource().sendFailure(CommandUtils.CreateTextComponent("Unable to read source player data"));
+                context.getSource().sendFailure(text("command.teleport.source_data"));
                 return 0;
             }
         }
 
         String finalPlayerName = playerName;
         BlockPos finalPos1 = pos;
-        context.getSource().sendSuccess(()->CommandUtils.CreateTextComponent("Teleported " + finalPlayerName + " to " + finalPos1.toString()),true);
+        context.getSource().sendSuccess(()->text("command.teleport.success", finalPlayerName, finalPos1.toString()),true);
 
         return Command.SINGLE_SUCCESS;
     }

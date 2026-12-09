@@ -1,13 +1,14 @@
 package com.darkere.crashutils.CrashUtilCommands;
 
-import com.darkere.crashutils.CommandUtils;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.network.chat.Component;
 
-import java.util.Arrays;
 import java.util.List;
+
+import static com.darkere.crashutils.Translations.text;
 
 public class HelpCommand {
 
@@ -19,32 +20,32 @@ public class HelpCommand {
     }
 
     private static int run(CommandContext<CommandSourceStack> context) {
-        List<String> text = Arrays.asList(
-            "/cu entities",
-            "   entityData: Lists all loaded Entities on the Server",
-            "   find (name): Finds all Entities of this type on the Server",
-            "   remove: (<force> removes the entities immediately without waiting for their next tick) ",
-            "       byType (name) <force>: removes all entities of that type",
-            "       hostile <force>: removes all entities that are tagged as hostile",
-            "       regex (regex) <force>: removes all entities whose registry key matches this regex",
-            "/cu tileentities",
-            "   entityData: entityData all loaded Tile Entities on the Server",
-            "   find (name): entityData all loaded Tile Entities of this type",
-            "   remove (pos): remove the Tile Entity at this position (does not remove block!)",
-            "/cu inventory",
-            "   read (name): reads out the Inventory of this player",
-            "   remove (name) <slot type>(slot): removes the item from the slot of this player",
-            "   open (name): opens the inventory of a player",
-            "   enderchest (name): opens the enderchest of a player",
-            "/cu activity: entityData playeractivity over the last days,week,month",
-            "/cu tp (name)",
-            "   (pos) (dim): teleport to position in dimension",
-            "   (name): teleport to player",
-            "/cu log: post links to copying or uploading logs",
-            "/cu chunks: report all loaded chunks");
+        List<Component> lines = List.of(
+                text("command.help.entities"),
+                text("command.help.entities_list"),
+                text("command.help.entities_find"),
+                text("command.help.entities_remove"),
+                text("command.help.entities_by_type"),
+                text("command.help.entities_hostile"),
+                text("command.help.entities_regex"),
+                text("command.help.block_entities"),
+                text("command.help.block_entities_list"),
+                text("command.help.block_entities_find"),
+                text("command.help.block_entities_delete"),
+                text("command.help.inventory"),
+                text("command.help.inventory_read"),
+                text("command.help.inventory_remove"),
+                text("command.help.inventory_open"),
+                text("command.help.inventory_ender_chest"),
+                text("command.help.activity"),
+                text("command.help.teleport"),
+                text("command.help.teleport_position"),
+                text("command.help.teleport_player"),
+                text("command.help.chunks")
+        );
 
-        for (String s : text) {
-            context.getSource().sendSuccess(()->CommandUtils.CreateTextComponent(s), true);
+        for (Component line : lines) {
+            context.getSource().sendSuccess(() -> line, true);
         }
         return 1;
     }

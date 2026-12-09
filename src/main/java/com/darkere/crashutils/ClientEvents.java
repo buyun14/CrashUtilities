@@ -21,6 +21,8 @@ import net.neoforged.neoforge.client.settings.KeyModifier;
 
 import java.util.Map;
 
+import static com.darkere.crashutils.Translations.text;
+
 public class ClientEvents {
 
     public static KeyMapping.Category CrashUtilsCat = new KeyMapping.Category(CrashUtils.Identifier("keys"));
@@ -52,7 +54,7 @@ public class ClientEvents {
         if (!renderslotnumbers) return;
         if (event.getScreen() instanceof AbstractContainerScreen<?> screen) {
             if (screen.getHoveredSlot() == null) return;
-            event.getGuiGraphics().setTooltipForNextFrame(Minecraft.getInstance().font,CommandUtils.CreateTextComponent("Index: " + screen.getHoveredSlot().getSlotIndex()), event.getMouseX(), event.getMouseY());
+            event.getGuiGraphics().setTooltipForNextFrame(Minecraft.getInstance().font,text("gui.slot_index", screen.getHoveredSlot().getSlotIndex()), event.getMouseX(), event.getMouseY());
         }
 
     }
@@ -79,10 +81,9 @@ public class ClientEvents {
             if (CrashUtils.HasCUPerms(minecraft.player)) {
                 minecraft.gui.setScreen(CUScreen.openCUScreen(worldKey, minecraft.player.blockPosition()));
             } else {
-                String message = minecraft.hasSingleplayerServer()
-                        ? "Cheats need to be enabled to use the Crash Utils GUI"
-                        : "You need to be OP to use the Crash Utils GUI";
-                minecraft.gui.hud.setOverlayMessage(CommandUtils.CreateTextComponent(message), false);
+                minecraft.gui.hud.setOverlayMessage(minecraft.hasSingleplayerServer()
+                        ? text("gui.permission.cheats")
+                        : text("gui.permission.operator"), false);
             }
         }
     }
@@ -92,7 +93,7 @@ public class ClientEvents {
         if (player == null) return;
         PlayerInvContainer c = new PlayerInvContainer(player, /*clientside null */null, id, playerName, curios, curios.values().stream().mapToInt(x -> x).sum());
         player.containerMenu = c;
-        Minecraft.getInstance().gui.setScreen(new PlayerInvScreen(c, player.getInventory(), CommandUtils.CreateTextComponent(playerName + "'s Inventory")));
+        Minecraft.getInstance().gui.setScreen(new PlayerInvScreen(c, player.getInventory(), text("gui.player_inventory", playerName)));
     }
 
     public static void registerClientNetworking(RegisterClientPayloadHandlersEvent event) {

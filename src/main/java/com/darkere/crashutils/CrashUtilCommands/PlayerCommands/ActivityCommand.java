@@ -9,9 +9,12 @@ import com.mojang.brigadier.suggestion.SuggestionProvider;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.Level;
 
 import java.util.Arrays;
+
+import static com.darkere.crashutils.Translations.text;
 
 public class ActivityCommand {
     private static final SuggestionProvider<CommandSourceStack> sugg = (ctx, builder) -> SharedSuggestionProvider.suggest(Arrays.asList("week", "day", "month"), builder);
@@ -26,16 +29,20 @@ public class ActivityCommand {
 
     private static int listActivity(CommandContext<CommandSourceStack> context) {
         PlayerActivityHistory history = new PlayerActivityHistory(context.getSource().getLevel());
-        context.getSource().sendSuccess(()->CommandUtils.CreateTextComponent("Number of Players active in the last:"), false);
-        context.getSource().sendSuccess(()->CommandUtils.CreateTextComponent("Day: " + history.getDay().size() + " unique players"), false);
-        context.getSource().sendSuccess(()->CommandUtils.CreateTextComponent("Week: " + history.getWeek().size() + " unique players"), false);
-        context.getSource().sendSuccess(()->CommandUtils.CreateTextComponent("Month: " + history.getMonth().size() + " unique players"), false);
+        context.getSource().sendSuccess(()->text("command.activity.summary"), false);
+        context.getSource().sendSuccess(()->text("command.activity.count.day", history.getDay().size()), false);
+        context.getSource().sendSuccess(()->text("command.activity.count.week", history.getWeek().size()), false);
+        context.getSource().sendSuccess(()->text("command.activity.count.month", history.getMonth().size()), false);
         return 1;
     }
 
     private static int listActivityByDate(CommandContext<CommandSourceStack> context, String time) {
         PlayerActivityHistory history = new PlayerActivityHistory(context.getSource().getServer().getLevel(Level.OVERWORLD));
-        context.getSource().sendSuccess(()->CommandUtils.CreateTextComponent("Active Players in the last " + time), false);
+        var period = switch (time) {
+            case "day", "week", "month" -> text("command.activity.period." + time);
+            default -> Component.literal(time);
+        };
+        context.getSource().sendSuccess(() -> text("command.activity.players", period), false);
         StringBuilder b = new StringBuilder();
         switch (time) {
             case "month":

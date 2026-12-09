@@ -16,6 +16,8 @@ import net.minecraft.world.level.Level;
 
 import java.util.concurrent.atomic.AtomicReference;
 
+import static com.darkere.crashutils.Translations.text;
+
 public class UnstuckCommand implements Command<CommandSourceStack> {
     private static final UnstuckCommand cmd = new UnstuckCommand();
 
@@ -46,9 +48,9 @@ public class UnstuckCommand implements Command<CommandSourceStack> {
         }
 
         if (success.get()) {
-            context.getSource().sendSuccess(()->CommandUtils.CreateTextComponent("Sent Player " + name + " to Spawn"), true);
+            context.getSource().sendSuccess(()->text("command.unstuck.success", name), true);
         } else {
-            context.getSource().sendSuccess(()->CommandUtils.CreateTextComponent("Unable to load playerdata for " + name), true);
+            context.getSource().sendSuccess(()->text("command.unstuck.failure", name), true);
         }
 
         return 0;

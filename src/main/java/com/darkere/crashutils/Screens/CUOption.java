@@ -1,12 +1,12 @@
 package com.darkere.crashutils.Screens;
 
-import com.darkere.crashutils.CommandUtils;
 import com.darkere.crashutils.CrashUtils;
 import com.darkere.crashutils.DataStructures.DataHolder;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.ChunkPos;
 
@@ -21,10 +21,11 @@ public class CUOption {
     ChunkPos chunkPos;
     BlockPos blockPos;
     String string;
-    String extra;
+    private Component label;
+    Component extra;
     UUID id;
 
-    public CUOption(String string, String extra) {
+    public CUOption(String string, Component extra) {
         this.string = string;
         this.extra = extra;
     }
@@ -85,8 +86,9 @@ public class CUOption {
 
     List<Button> buttons = new ArrayList<>();
 
-    public CUOption addButton(String text, String tooltip, Button.OnPress action) {
-        buttons.add(new CUButton(0, 0, Minecraft.getInstance().font.width(text) + 4, Minecraft.getInstance().font.lineHeight + 3, CommandUtils.CreateTextComponent(text), action, tooltip));
+    public CUOption addButton(Component label, Component tooltip, Button.OnPress action) {
+        var font = Minecraft.getInstance().font;
+        buttons.add(new CUButton(0, 0, font.width(label) + 4, font.lineHeight + 3, label, action, tooltip));
         return this;
     }
 
@@ -102,6 +104,10 @@ public class CUOption {
         return buttons;
     }
 
+    void setLabel(Component label) {
+        this.label = label;
+    }
+
     @Override
     public String toString() {
         StringBuilder builder = new StringBuilder();
@@ -109,8 +115,8 @@ public class CUOption {
         if (rl != null) builder.append(" ").append(rl);
         if (chunkPos != null) builder.append(" ").append(chunkPos);
         if (blockPos != null) builder.append(" ").append(blockPos);
-        if (string != null) builder.append(" ").append(string);
-        if (extra != null) builder.append(" ").append(extra);
+        if (string != null) builder.append(" ").append(label == null ? string : label.getString());
+        if (extra != null) builder.append(" ").append(extra.getString());
         return builder.toString();
     }
 

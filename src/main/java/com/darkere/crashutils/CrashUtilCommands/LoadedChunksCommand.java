@@ -1,6 +1,5 @@
 package com.darkere.crashutils.CrashUtilCommands;
 
-import com.darkere.crashutils.CommandUtils;
 import com.darkere.crashutils.CrashUtils;
 import com.darkere.crashutils.DataStructures.LoadedChunkData;
 import com.darkere.crashutils.WorldUtils;
@@ -15,6 +14,8 @@ import net.minecraft.commands.arguments.DimensionArgument;
 import net.minecraft.server.level.ServerLevel;
 
 import java.util.List;
+
+import static com.darkere.crashutils.Translations.text;
 
 public class LoadedChunksCommand {
 
@@ -57,7 +58,7 @@ public class LoadedChunksCommand {
                 }
             }
         } catch (CommandSyntaxException e) {
-            context.getSource().sendSuccess(()->CommandUtils.CreateTextComponent("Exception getting player"), true);
+            context.getSource().sendSuccess(()->text("command.chunk.player_error"), true);
         }
 
     }

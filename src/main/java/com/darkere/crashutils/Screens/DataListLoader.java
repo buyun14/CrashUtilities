@@ -2,6 +2,7 @@ package com.darkere.crashutils.Screens;
 
 import com.darkere.crashutils.DataStructures.*;
 import com.darkere.crashutils.Network.*;
+import com.darkere.crashutils.Translations;
 import com.darkere.crashutils.WorldUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
@@ -14,6 +15,8 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.function.Consumer;
+
+import static com.darkere.crashutils.Translations.text;
 
 public class DataListLoader {
     int XTopLeft;
@@ -84,11 +87,11 @@ public class DataListLoader {
         if (data == null) return;
         List<CUOption> list = data.getAsCUOptions();
         list.forEach(option -> {
-            option.addButton("Remove",
-               "Remove all entities of this type",
+            option.addButton(text("gui.button.remove"),
+               text("gui.tooltip.remove_entity_type"),
                 x -> WorldUtils.removeEntityType(Minecraft.getInstance().level, option.rl, false));
-            option.addButton("Wipe",
-               "Forcefully remove all entities of this type",
+            option.addButton(text("gui.button.wipe"),
+               text("gui.tooltip.wipe_entity_type"),
                 x -> WorldUtils.removeEntityType(Minecraft.getInstance().level, option.rl, true));
         });
         Consumer<CUOption> action = option -> loadChunkListForEntity(option.getRl(), false);
@@ -105,8 +108,8 @@ public class DataListLoader {
         if (data == null) return;
         List<CUOption> list = data.getAsCUOptionsOfType(name);
         list.forEach(option -> {
-            option.addButton("Remove",
-                 "Remove all " + option.rl + " in this chunk",
+            option.addButton(text("gui.button.remove"),
+                 text("gui.tooltip.remove_chunk_entities", option.rl.toString()),
                 x -> WorldUtils.removeEntitiesInChunk(Minecraft.getInstance().level, option.chunkPos, option.rl, false));
         });
         Consumer<CUOption> action = option -> loadEntitiesInChunkAsList(option.chunkPos, name, false);
@@ -123,11 +126,11 @@ public class DataListLoader {
         if (data == null) return;
         List<CUOption> list = data.getInChunkAsCUOptions(chunkPos, name);
         list.forEach(option -> {
-            option.addButton("Teleport",
-                 "Teleport to Entity",
+            option.addButton(text("gui.button.teleport"),
+                 text("gui.tooltip.teleport_entity"),
                 x -> tpAction.accept(option));
-            option.addButton("Remove",
-                 "Remove this Entity",
+            option.addButton(text("gui.button.remove"),
+                 text("gui.tooltip.remove_entity"),
                 x -> WorldUtils.removeEntity(Minecraft.getInstance().level, option.id));
         });
         setCurrentList(list, positionSorter, null, isUpdate);
@@ -142,10 +145,10 @@ public class DataListLoader {
         if (data == null) return;
         List<CUOption> list = data.getAsCUOptions();
         list.forEach(option -> {
-            option.addButton("Remove TE",
-                 "Remove all loaded TileEntities of this type",
+            option.addButton(text("gui.button.remove_block_entity"),
+                 text("gui.tooltip.remove_block_entity_type"),
                 b -> WorldUtils.removeTileEntityType(Minecraft.getInstance().level, option.rl, false));
-            option.addButton("Remove Block",  "Delete Blocks with this loaded TileEntity",
+            option.addButton(text("gui.button.remove_block"),  text("gui.tooltip.remove_block_type"),
                 b -> WorldUtils.removeTileEntityType(Minecraft.getInstance().level, option.rl, true));
         });
         Consumer<CUOption> action = option -> loadChunkListForTileEntity(option.rl, false);
@@ -161,14 +164,14 @@ public class DataListLoader {
         if (data == null) return;
         List<CUOption> list = data.getAsCUOptionsOfType(name);
         list.forEach(option -> {
-            option.addButton("Teleport",
-                 "Teleport to the center of the chunk",
+            option.addButton(text("gui.button.teleport"),
+                 text("gui.tooltip.teleport_chunk"),
                 (x) -> WorldUtils.teleportPlayer(Minecraft.getInstance().player, Minecraft.getInstance().player.level(), Minecraft.getInstance().player.level(), WorldUtils.getChunkCenter(option.chunkPos)));
-            option.addButton("Remove",
-                 "Remove all " + option.rl + " in this chunk",
+            option.addButton(text("gui.button.remove"),
+                 text("gui.tooltip.remove_chunk_block_entities", option.rl.toString()),
                 x -> WorldUtils.removeTileEntitiesInChunk(Minecraft.getInstance().level, option.chunkPos, option.rl, false));
-            option.addButton("Remove Block",
-                 "Delete all " + option.rl + " in this chunk",
+            option.addButton(text("gui.button.remove_block"),
+                 text("gui.tooltip.remove_chunk_blocks", option.rl.toString()),
                 x -> WorldUtils.removeTileEntitiesInChunk(Minecraft.getInstance().level, option.chunkPos, option.rl, true));
         });
         Consumer<CUOption> action = option -> loadTileEntitiesInChunkList(option.chunkPos, name, false);
@@ -186,14 +189,14 @@ public class DataListLoader {
         if (data == null) return;
         List<CUOption> list = data.getInChunkAsCUOptions(chunkPos, name);
         list.forEach(option -> {
-            option.addButton("Teleport",
-                 "Teleport to Entity",
+            option.addButton(text("gui.button.teleport"),
+                 text("gui.tooltip.teleport_block_entity"),
                 x -> tpAction.accept(option));
-            option.addButton("Remove",
-                 "Remove TileEntity",
+            option.addButton(text("gui.button.remove"),
+                 text("gui.tooltip.remove_block_entity"),
                 x -> WorldUtils.removeTileEntity(Minecraft.getInstance().level, option.id, false));
-            option.addButton("Remove Block",
-                 "Delete Block of this TileEntity",
+            option.addButton(text("gui.button.remove_block"),
+                 text("gui.tooltip.remove_block"),
                 x -> WorldUtils.removeTileEntity(Minecraft.getInstance().level, option.id, true));
         });
         setCurrentList(list, positionSorter, tpAction, isUpdate);
@@ -208,6 +211,7 @@ public class DataListLoader {
         LoadedChunkData data = DataHolder.getLatestChunkData();
         if (data == null) return;
         List<CUOption> list = data.getStatesAsDropdownOptions("");
+        list.forEach(option -> option.setLabel(Translations.chunkState(option.getString())));
         Consumer<CUOption> action = option -> loadFilteredStateList(option.getString(), false);
         setCurrentList(list, null, action, isUpdate);
     }
@@ -222,8 +226,8 @@ public class DataListLoader {
         if (data == null) return;
         List<CUOption> list = data.getStatesAsDropdownOptions(filter);
         list.forEach(option ->
-            option.addButton("Teleport",
-                 "Teleport to the center of the chunk",
+            option.addButton(text("gui.button.teleport"),
+                 text("gui.tooltip.teleport_chunk"),
                 (x) -> WorldUtils.teleportPlayer(Minecraft.getInstance().player, Minecraft.getInstance().player.level(), Minecraft.getInstance().player.level(), WorldUtils.getChunkCenter(option.chunkPos))));
         setCurrentList(list, null, null, isUpdate);
     }
@@ -237,6 +241,7 @@ public class DataListLoader {
         LoadedChunkData data = DataHolder.getLatestChunkData();
         if (data == null) return;
         List<CUOption> list = data.getTicketsAsDropdownOptions("");
+        list.stream().filter(option -> option.getString().isEmpty()).forEach(option -> option.setLabel(text("gui.none")));
         Consumer<CUOption> action = option -> loadFilteredTicketList(option.getString(), false);
         setCurrentList(list, null, action, isUpdate);
     }
@@ -251,8 +256,8 @@ public class DataListLoader {
         if (data == null) return;
         List<CUOption> list = data.getTicketsAsDropdownOptions(filter);
         list.forEach(option ->
-            option.addButton("Teleport",
-                 "Teleport to the center of the chunk",
+            option.addButton(text("gui.button.teleport"),
+                 text("gui.tooltip.teleport_chunk"),
                 (x) -> WorldUtils.teleportPlayer(Minecraft.getInstance().player, Minecraft.getInstance().player.level(), Minecraft.getInstance().player.level(), WorldUtils.getChunkCenter(option.chunkPos))));
         setCurrentList(list, null, null, isUpdate);
     }
@@ -267,17 +272,17 @@ public class DataListLoader {
         if (data == null) return;
         List<CUOption> list = data.getCUPlayers(Minecraft.getInstance().player.getName().getString());
         list.forEach(option -> {
-            option.addButton("Inventory",  "Open the Players Inventory", x -> {
+            option.addButton(text("gui.button.inventory"),  text("gui.tooltip.open_inventory"), x -> {
                 if (option.getString() != null) {
                     Network.sendToServer(new PlayerInventoryRequestMessage(option.string));
                 }
             });
-            option.addButton("Teleport",  "Teleport to the player", x -> {
+            option.addButton(text("gui.button.teleport"),  text("gui.tooltip.teleport_player"), x -> {
                 if (option.getString() != null) {
                     Network.sendToServer(new TeleportToPlayerMessage(option.getString()));
                 }
             });
-            option.addButton("EnderChest",  "Open Enderchest", x -> {
+            option.addButton(text("gui.button.ender_chest"),  text("gui.tooltip.open_ender_chest"), x -> {
                 if (option.getString() != null) {
                     Network.sendToServer(new OpenEnderChestMessage(option.string));
                 }

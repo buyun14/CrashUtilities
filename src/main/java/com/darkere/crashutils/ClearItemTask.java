@@ -1,13 +1,15 @@
 package com.darkere.crashutils;
 
-import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityTypes;
 
 import java.util.*;
+
+import static com.darkere.crashutils.Translations.text;
 
 public class ClearItemTask extends TimerTask {
 
@@ -68,7 +70,7 @@ public class ClearItemTask extends TimerTask {
         });
         lastCount = entityList.size();
         if (lastCount < maxItems) return;
-        String text = CrashUtils.SERVER_CONFIG.getWarningText();
+        String warningTemplate = CrashUtils.SERVER_CONFIG.getWarningText();
         int last = list.get(list.size() - 1);
         for (Integer integer : list) {
             if (integer.equals(last)) {
@@ -85,17 +87,19 @@ public class ClearItemTask extends TimerTask {
                             int size = entityList.size();
                             if (size > maxItems) {
                                 entityList.forEach(entity -> entity.remove(Entity.RemovalReason.DISCARDED));
-                                world.getServer().getPlayerList().broadcastSystemMessage(CommandUtils.CreateTextComponent(size + " Items cleared"),false);
+                                world.getServer().getPlayerList().broadcastSystemMessage(text("message.item_clear.completed", size),false);
                             } else {
-                                world.getServer().getPlayerList().broadcastSystemMessage(CommandUtils.CreateTextComponent("Item Clear prevented. Only " + size + " items on the ground"),false);
+                                world.getServer().getPlayerList().broadcastSystemMessage(text("message.item_clear.cancelled", size),false);
                             }
                         });
                     }
                 }, integer * 1000L);
 
             }
-            String intText = text.replaceFirst("%", integer.toString());
-            Component message = CommandUtils.CreateTextComponent("[=== ").append(CommandUtils.CreateTextComponent(intText).withStyle(ChatFormatting.RED)).append(CommandUtils.CreateTextComponent(" ===]"));
+            var warning = ServerConfig.DEFAULT_CLEAR_WARNING.equals(warningTemplate)
+                    ? text("message.item_clear.warning", integer)
+                    : Component.literal(warningTemplate.replaceFirst("%", integer.toString()));
+            Component message = Component.literal("[=== ").append(warning.withStyle(ChatFormatting.RED)).append(" ===]");
             new java.util.Timer().schedule(new TimerTask() {
                 @Override
                 public void run() {
@@ -107,12 +111,9 @@ public class ClearItemTask extends TimerTask {
 
 
         if (!CrashUtils.SERVER_CONFIG.getTitle()) return;
-        try {
-            if (world.getServer().getPlayerList().getPlayers().size() == 0) return;
-            world.getServer().getCommands().getDispatcher().execute("title @a title {\"text\":\"" + CrashUtils.SERVER_CONFIG.getTitleText() + "\",\"color\":\"dark_red\"}", world.getServer().createCommandSourceStack());
-        } catch (CommandSyntaxException e) {
-            e.printStackTrace();
-        }
+        String title = CrashUtils.SERVER_CONFIG.getTitleText();
+        var titleText = ServerConfig.DEFAULT_CLEAR_TITLE.equals(title) ? text("message.item_clear.title") : Component.literal(title);
+        world.getServer().getPlayerList().broadcastAll(new ClientboundSetTitleTextPacket(titleText.withStyle(ChatFormatting.DARK_RED)));
     }
 
 }

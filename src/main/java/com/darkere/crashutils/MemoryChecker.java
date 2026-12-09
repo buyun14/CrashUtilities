@@ -5,6 +5,8 @@ import java.util.List;
 import java.util.Timer;
 import java.util.TimerTask;
 
+import static com.darkere.crashutils.Translations.text;
+
 public class MemoryChecker extends TimerTask {
 
     public static MemoryChecker INSTANCE;
@@ -82,7 +84,7 @@ public class MemoryChecker extends TimerTask {
                 CrashUtils.SERVER_CONFIG.disableHeapDump();
                 ranHeapDump = true;
                 CrashUtils.runNextTick((world) -> {
-                    world.getServer().getPlayerList().broadcastSystemMessage(CommandUtils.CreateTextComponent("Running Heapdump. Massive Lagspike incoming!"), false);
+                    world.getServer().getPlayerList().broadcastSystemMessage(text("message.memory.heap_dump"), false);
                     world.getServer().getCommands().performPrefixedCommand(world.getServer().createCommandSourceStack(), "/spark heapdump");
                 });
             }

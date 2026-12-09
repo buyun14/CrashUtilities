@@ -1,6 +1,5 @@
 package com.darkere.crashutils.Network;
 
-import com.darkere.crashutils.CommandUtils;
 import com.darkere.crashutils.CrashUtils;
 import com.darkere.crashutils.WorldUtils;
 import net.minecraft.core.BlockPos;
@@ -14,6 +13,8 @@ import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import java.util.concurrent.atomic.AtomicReference;
+
+import static com.darkere.crashutils.Translations.text;
 
 public record TeleportToPlayerMessage(String name) implements CustomPacketPayload {
     public static final Type<TeleportToPlayerMessage> TYPE = new Type<>(CrashUtils.Identifier("teleporttoplayermessage"));
@@ -38,7 +39,7 @@ public record TeleportToPlayerMessage(String name) implements CustomPacketPayloa
                 otherPos.set(o.blockPosition());
             });
             if (otherPos.get() == null) {
-                CommandUtils.sendMessageToPlayer(player,"Failed to load Player");
+                player.sendSystemMessage(text("message.player_data_unreadable"));
             }
             WorldUtils.teleportPlayer(player, ori, dest.get(), otherPos.get());
     }

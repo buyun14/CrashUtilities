@@ -1,6 +1,5 @@
 package com.darkere.crashutils.Screens;
 
-import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
@@ -10,16 +9,17 @@ import net.minecraft.network.chat.Component;
 
 import java.awt.*;
 import java.util.List;
+import java.util.Optional;
+import java.util.function.Supplier;
 
 public class CUButton extends Button {
-    List<String> tooltips;
-    public CUButton(int xPos, int yPos, int width, int height, Component displayString, OnPress handler, String tooltip) {
-        super(xPos, yPos, width, height, displayString, handler,DEFAULT_NARRATION);
-        tooltips = List.of(tooltip);
+    private final Supplier<List<Component>> tooltips;
+    public CUButton(int xPos, int yPos, int width, int height, Component displayString, OnPress handler, Component tooltip) {
+        this(xPos, yPos, width, height, displayString, handler, () -> List.of(tooltip));
     }
-    public CUButton(int xPos, int yPos, int width, int height, Component displayString, OnPress handler, List<String> tooltip) {
+    public CUButton(int xPos, int yPos, int width, int height, Component displayString, OnPress handler, Supplier<List<Component>> tooltips) {
         super(xPos, yPos, width, height, displayString, handler,DEFAULT_NARRATION);
-        tooltips = tooltip;
+        this.tooltips = tooltips;
     }
 
     private int getTextColor() {
@@ -66,6 +66,6 @@ public class CUButton extends Button {
         Component buttonText = this.getMessage();
         graphics.centeredText(mc.font, buttonText, this.getX() + this.width / 2, this.getY() + (this.height - 8) / 2, getTextColor());
         if(isHovered())
-            GuiTools.drawTextToolTip(graphics,tooltips,mouseX,mouseY);
+            graphics.setTooltipForNextFrame(mc.font, tooltips.get(), Optional.empty(), mouseX, mouseY);
     }
 }
