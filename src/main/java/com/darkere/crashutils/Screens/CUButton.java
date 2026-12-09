@@ -22,8 +22,7 @@ public class CUButton extends Button {
         tooltips = tooltip;
     }
 
-    @Override
-    public int getFGColor() {
+    private int getTextColor() {
        return this.isActive() ? Color.WHITE.getRGB() : 10526880; // White : Light Grey
     }
 
@@ -65,7 +64,7 @@ public class CUButton extends Button {
         //        guiGraphics.blitWithBorder(SPRITES.enabled(), this.getX(), this.getY(), 0, 46 + k * 20, this.width, this.height, 200, 20, 2, 3, 2, 2);
 
         Component buttonText = this.getMessage();
-        graphics.centeredText(mc.font, buttonText, this.getX() + this.width / 2, this.getY() + (this.height - 8) / 2, getFGColor());
+        graphics.centeredText(mc.font, buttonText, this.getX() + this.width / 2, this.getY() + (this.height - 8) / 2, getTextColor());
         if(isHovered())
             GuiTools.drawTextToolTip(graphics,tooltips,mouseX,mouseY);
     }

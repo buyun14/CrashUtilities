@@ -82,7 +82,7 @@ public class CrashUtils {
             ModEventBus.addListener(ClientEvents::registerClientNetworking);
         }
         NeoForge.EVENT_BUS.register(this);
-        modContainer.registerConfig(ModConfig.Type.SERVER, SERVER_CONFIG.getSpec());
+        modContainer.registerConfig(ModConfig.Type.SYNCED, SERVER_CONFIG.getSpec(), MODID + "-server.toml");
         curiosLoaded = ModList.get().isLoaded("curios");
         sparkLoaded = ModList.get().isLoaded("spark");
     }

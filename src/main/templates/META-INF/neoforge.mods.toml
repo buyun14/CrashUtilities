@@ -31,3 +31,15 @@ List by Gregor Cresnar from the Noun Project
 authors="Darkere" #optional
 # The description text for the mod (multi line!) (#mandatory)
 description='''Mod for debugging and fixing Modded Minecraft Issues'''
+
+[[dependencies.${mod_id}]]
+modId="minecraft"
+type="required"
+versionRange="${minecraft_version_range}"
+side="BOTH"
+
+[[dependencies.${mod_id}]]
+modId="neoforge"
+type="required"
+versionRange="[${neo_version},)"
+side="BOTH"

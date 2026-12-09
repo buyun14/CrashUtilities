@@ -5,7 +5,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 
 import java.util.*;
 
@@ -62,7 +62,7 @@ public class ClearItemTask extends TimerTask {
     private void runClear(ServerLevel world) {
         List<Entity> entityList = new ArrayList<>();
         world.getEntities().getAll().forEach(x->{
-            if(x.getType().equals(EntityType.ITEM))
+            if(x.is(EntityTypes.ITEM))
                 entityList.add(x);
 
         });
@@ -78,7 +78,7 @@ public class ClearItemTask extends TimerTask {
                         CrashUtils.runNextTick((world)->{
                             List<Entity> entityList = new ArrayList<>();
                             world.getEntities().getAll().forEach(x->{
-                                if(x.getType().equals(EntityType.ITEM))
+                                if(x.is(EntityTypes.ITEM))
                                     entityList.add(x);
 
                             });
