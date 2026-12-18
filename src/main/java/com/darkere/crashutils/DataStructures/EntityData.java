@@ -26,7 +26,7 @@ public class EntityData extends LocationData {
 
     public void createLists(List<ServerLevel> worlds) {
         List<Entity> entities = new ArrayList<>();
-        worlds.forEach(x -> x.getEntities().getAll().forEach(entities::add));
+        worlds.forEach(x -> x.getAllEntities().forEach(entities::add));
         for (Entity entity : entities) {
             var key = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType());
             var list = map.getOrDefault(key,new ArrayList<>());

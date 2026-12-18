@@ -12,7 +12,6 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 public record RemoveEntitiesMessage(ResourceKey<Level> worldRegistryKey, Identifier rl, ChunkPos pos,
                                     boolean tile, boolean force, boolean All) implements CustomPacketPayload {

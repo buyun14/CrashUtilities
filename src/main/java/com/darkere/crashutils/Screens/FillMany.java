@@ -36,8 +36,8 @@ public class FillMany {
 
     public static void fillMany(GuiGraphicsExtractor graphics, List<ColoredRectangle> rects) {
         var matrix = graphics.pose().pushMatrix();
-        graphics.submitGuiElementRenderState( new MultiColoredRectangleRenderState(
-                RenderPipelines.GUI, TextureSetup.noTexture(), matrix,rects, graphics.peekScissorStack()));
+        graphics.guiRenderState.addGuiElement(new MultiColoredRectangleRenderState(
+                RenderPipelines.GUI, TextureSetup.noTexture(), matrix, rects, graphics.scissorStack.peek()));
         matrix.popMatrix();
     }
 

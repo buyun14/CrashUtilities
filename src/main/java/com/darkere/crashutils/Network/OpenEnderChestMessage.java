@@ -21,10 +21,7 @@ import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.TagValueInput;
-import net.neoforged.neoforge.common.util.FakePlayer;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-import javax.annotation.Nullable;
 import java.util.Optional;
 
 public record OpenEnderChestMessage(String playerName) implements CustomPacketPayload {
@@ -51,7 +48,6 @@ public record OpenEnderChestMessage(String playerName) implements CustomPacketPa
                     return finalOtherPlayer.getDisplayName();
                 }
 
-                @Nullable
                 @Override
                 public AbstractContainerMenu createMenu(int id, Inventory p_createMenu_2_, Player p_createMenu_3_) {
                     return new ChestMenu(MenuType.GENERIC_9x3, id, player.getInventory(), finalOtherPlayer.getEnderChestInventory(), 3){

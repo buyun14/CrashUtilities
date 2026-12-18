@@ -22,9 +22,7 @@ import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.TagValueInput;
-import net.neoforged.neoforge.common.util.FakePlayer;
 
-import javax.annotation.Nullable;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -59,7 +57,6 @@ public class InventoryOpenEnderChestCommand {
                 return finalOtherPlayer.getDisplayName();
             }
 
-            @Nullable
             @Override
             public AbstractContainerMenu createMenu(int id, Inventory p_createMenu_2_, Player p_createMenu_3_) {
                 return new ChestMenu(MenuType.GENERIC_9x3, id, sourcePlayer.getInventory(), finalOtherPlayer.getEnderChestInventory(), 3){

@@ -63,7 +63,7 @@ public class ClearItemTask extends TimerTask {
 
     private void runClear(ServerLevel world) {
         List<Entity> entityList = new ArrayList<>();
-        world.getEntities().getAll().forEach(x->{
+        world.getAllEntities().forEach(x->{
             if(x.is(EntityTypes.ITEM))
                 entityList.add(x);
 
@@ -79,7 +79,7 @@ public class ClearItemTask extends TimerTask {
                     public void run() {
                         CrashUtils.runNextTick((world)->{
                             List<Entity> entityList = new ArrayList<>();
-                            world.getEntities().getAll().forEach(x->{
+                            world.getAllEntities().forEach(x->{
                                 if(x.is(EntityTypes.ITEM))
                                     entityList.add(x);
 

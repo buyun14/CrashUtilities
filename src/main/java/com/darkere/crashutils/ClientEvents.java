@@ -1,23 +1,21 @@
 package com.darkere.crashutils;
 
-import com.darkere.crashutils.Network.*;
+import com.darkere.crashutils.Network.ClientNetwork;
 import com.darkere.crashutils.Screens.CUScreen;
 import com.darkere.crashutils.Screens.PlayerInvContainer;
 import com.darkere.crashutils.Screens.PlayerInvScreen;
 import com.mojang.blaze3d.platform.InputConstants;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingContext;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.level.Level;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.neoforge.client.event.InputEvent;
-import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
-import net.neoforged.neoforge.client.event.ScreenEvent;
-import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent;
-import net.neoforged.neoforge.client.settings.KeyConflictContext;
-import net.neoforged.neoforge.client.settings.KeyModifier;
 
 import java.util.Map;
 
@@ -33,35 +31,37 @@ public class ClientEvents {
 
     private static boolean renderslotnumbers;
 
-    public static void registerKeybindings(RegisterKeyMappingsEvent event) {
-        event.registerCategory(CrashUtilsCat);
+    public static void registerKeybindings() {
         OPENSCREEN = new KeyMapping("crashutils.openscreen",
-                KeyConflictContext.IN_GAME, KeyModifier.CONTROL,
                 InputConstants.Type.KEYBOARD, InputConstants.KEY_U, CrashUtilsCat);
-        event.register(OPENSCREEN);
+        KeyMappingHelper.registerKeyMapping(OPENSCREEN, KeyMappingContext.IN_GAME);
         COPYCLASS =
                 new KeyMapping("crashutils.copycontainer",
-                        KeyConflictContext.GUI, InputConstants.UNKNOWN, CrashUtilsCat);
-        event.register(COPYCLASS);
+                        InputConstants.Type.KEYBOARD, InputConstants.UNKNOWN.getValue(), CrashUtilsCat);
+        KeyMappingHelper.registerKeyMapping(COPYCLASS, KeyMappingContext.IN_SCREEN);
         TOGGLEINDEXES =
                 new KeyMapping("crashutils.slottooltips",
-                        KeyConflictContext.IN_GAME, InputConstants.UNKNOWN, CrashUtilsCat);
-        event.register(TOGGLEINDEXES);
+                        InputConstants.Type.KEYBOARD, InputConstants.UNKNOWN.getValue(), CrashUtilsCat);
+        KeyMappingHelper.registerKeyMapping(TOGGLEINDEXES, KeyMappingContext.IN_GAME);
     }
 
-    @SubscribeEvent
-    public void drawEvent(ScreenEvent.Render.Pre event) {
+    /**
+     * Hooked through ScreenEvents.beforeExtract(screen).
+     */
+    public static void drawEvent(Screen screen, GuiGraphicsExtractor graphics, int mouseX, int mouseY, float tickDelta) {
         if (!renderslotnumbers) return;
-        if (event.getScreen() instanceof AbstractContainerScreen<?> screen) {
-            if (screen.getHoveredSlot() == null) return;
-            event.getGuiGraphics().setTooltipForNextFrame(Minecraft.getInstance().font,text("gui.slot_index", screen.getHoveredSlot().getSlotIndex()), event.getMouseX(), event.getMouseY());
+        if (screen instanceof AbstractContainerScreen<?> containerScreen) {
+            Slot slot = containerScreen.hoveredSlot;
+            if (slot == null) return;
+            graphics.setTooltipForNextFrame(Minecraft.getInstance().font, text("gui.slot_index", slot.index), mouseX, mouseY);
         }
-
     }
 
-    @SubscribeEvent
-    public void GUIKeyEvent(ScreenEvent.KeyPressed.Post event) {
-        if (Minecraft.getInstance().player == null || !(event.getScreen() instanceof AbstractContainerScreen)) return;
+    /**
+     * Hooked through ScreenKeyboardEvents.afterKeyPress(screen).
+     */
+    public static void guiKeyEvent(Screen screen) {
+        if (Minecraft.getInstance().player == null || !(screen instanceof AbstractContainerScreen)) return;
         if (COPYCLASS.consumeClick()) {
             String toCopy = Minecraft.getInstance().player.containerMenu.getClass().getName();
             Minecraft.getInstance().keyboardHandler.setClipboard(toCopy);
@@ -71,20 +71,24 @@ public class ClientEvents {
         }
     }
 
-    @SubscribeEvent
-    public void keyEvent(InputEvent.Key event) {
+    /**
+     * Polled once per client tick, replacing NeoForge's InputEvent.Key.
+     */
+    public static void keyEvent() {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player == null || minecraft.level == null) return;
-        if (event.getAction() != InputConstants.PRESS) return;
-        if (OPENSCREEN.consumeClick()) {
-            ResourceKey<Level> worldKey = minecraft.player.level().dimension();
-            if (CrashUtils.HasCUPerms(minecraft.player)) {
-                minecraft.gui.setScreen(CUScreen.openCUScreen(worldKey, minecraft.player.blockPosition()));
-            } else {
-                minecraft.gui.hud.setOverlayMessage(minecraft.hasSingleplayerServer()
-                        ? text("gui.permission.cheats")
-                        : text("gui.permission.operator"), false);
-            }
+        // Always drain the click so a press without the modifier does not fire later.
+        if (!OPENSCREEN.consumeClick()) return;
+        // NeoForge used KeyModifier.CONTROL, Fabric has no modifier support for key mappings.
+        if (!InputConstants.isKeyDown(InputConstants.KEY_LCONTROL)
+                && !InputConstants.isKeyDown(InputConstants.KEY_RCONTROL)) return;
+        ResourceKey<Level> worldKey = minecraft.player.level().dimension();
+        if (CrashUtils.HasCUPerms(minecraft.player)) {
+            minecraft.gui.setScreen(CUScreen.openCUScreen(worldKey, minecraft.player.blockPosition()));
+        } else {
+            minecraft.gui.hud.setOverlayMessage(minecraft.hasSingleplayerServer()
+                    ? text("gui.permission.cheats")
+                    : text("gui.permission.operator"), false);
         }
     }
 
@@ -96,19 +100,7 @@ public class ClientEvents {
         Minecraft.getInstance().gui.setScreen(new PlayerInvScreen(c, player.getInventory(), text("gui.player_inventory", playerName)));
     }
 
-    public static void registerClientNetworking(RegisterClientPayloadHandlersEvent event) {
-         event.register(UpdateDataRequestMessage.TYPE, UpdateDataRequestMessage::handle);
-         event.register(EntityDataMessage.TYPE, EntityDataMessage::handle);
-         event.register(TeleportMessage.TYPE,  TeleportMessage::handle);
-         event.register(PlayerInventoryRequestMessage.TYPE,  PlayerInventoryRequestMessage::handle);
-         event.register(PlayerDataMessage.TYPE,  PlayerDataMessage::handle);
-         event.register(OpenPlayerInvMessage.TYPE,  OpenPlayerInvMessage::handle);
-         event.register(TeleportToPlayerMessage.TYPE,  TeleportToPlayerMessage::handle);
-         event.register(RemoveEntitiesMessage.TYPE, RemoveEntitiesMessage::handle);
-         event.register(RemoveEntityMessage.TYPE, RemoveEntityMessage::handle);
-         event.register(OpenEnderChestMessage.TYPE, OpenEnderChestMessage::handle);
-         event.register(LoadedChunkDataStateMessage.TYPE, LoadedChunkDataStateMessage::handle);
-         event.register(TileEntityDataMessage.TYPE, TileEntityDataMessage::handle);
-         event.register(LoadedChunkDataTicketsMessage.TYPE, LoadedChunkDataTicketsMessage::handle);
+    public static void registerClientNetworking() {
+        ClientNetwork.registerReceivers();
     }
 }

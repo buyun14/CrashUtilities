@@ -7,6 +7,7 @@ import com.darkere.crashutils.DataStructures.PlayerData;
 import com.darkere.crashutils.DataStructures.TileEntityData;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceKey;
@@ -14,8 +15,6 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.network.codec.NeoForgeStreamCodecs;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Collections;
@@ -26,7 +25,7 @@ public record UpdateDataRequestMessage(DataRequestType RequestType, ResourceKey<
     public static final Type<UpdateDataRequestMessage> TYPE = new Type<>(CrashUtils.Identifier("updatedatarequestmessage"));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, UpdateDataRequestMessage> STREAM_CODEC = StreamCodec.composite(
-            NeoForgeStreamCodecs.enumCodec(DataRequestType.class), UpdateDataRequestMessage::RequestType,
+            ByteBufCodecs.VAR_INT.map(i -> DataRequestType.values()[i], DataRequestType::ordinal), UpdateDataRequestMessage::RequestType,
             ResourceKey.streamCodec(Registries.DIMENSION), UpdateDataRequestMessage::worldKey,
             UpdateDataRequestMessage::new);
 

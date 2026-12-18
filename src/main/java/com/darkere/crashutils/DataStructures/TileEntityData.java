@@ -32,7 +32,10 @@ public class TileEntityData extends LocationData {
                     chunk.getBlockEntities().forEach((pos,e) ->{
                         WorldPos wp = new WorldPos(pos, level.dimension(), UUID.randomUUID());
                         TEID.put(wp.getID(), wp);
-                        map.get(e.typeHolder().getKey()).add(wp);
+                        e.typeHolder().unwrapKey().ifPresent(k -> {
+                            List<WorldPos> list = map.get(k.identifier());
+                            if (list != null) list.add(wp);
+                        });
                     });
                 }
             });

@@ -1,7 +1,6 @@
 package com.darkere.crashutils.CrashUtilCommands.InventoryCommands;
 
 import com.darkere.crashutils.CommandUtils;
-import com.darkere.crashutils.CrashUtils;
 import com.darkere.crashutils.WorldUtils;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
@@ -14,10 +13,6 @@ import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
-import top.theillusivec4.curios.api.CuriosApi;
-import top.theillusivec4.curios.api.CuriosResources;
-import top.theillusivec4.curios.api.CuriosSlotTypes;
-import top.theillusivec4.curios.api.type.capability.ICuriosItemHandler;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -28,20 +23,12 @@ import java.util.concurrent.atomic.AtomicReference;
 import static com.darkere.crashutils.Translations.text;
 
 public class RemoveFromInventorySlotCommand {
-    private static final List<String> invTypes = new ArrayList<>(Arrays.asList("inventory", "armor", "offhand"));
+    private static final List<String> invTypes = new ArrayList<>(Arrays.asList("inventory", "equipment"));
     private static SuggestionProvider<CommandSourceStack> invtype;
 
     public static ArgumentBuilder<CommandSourceStack, ?> register() {
 
-
-        invtype = (ctx, builder) -> {
-            List<String> Types = invTypes;
-            if (CrashUtils.curiosLoaded) {
-                Types.addAll(CuriosSlotTypes.getSlotTypes().keySet());
-            }
-            return SharedSuggestionProvider.suggest(Types.stream(), builder);
-        };
-
+        invtype = (ctx, builder) -> SharedSuggestionProvider.suggest(invTypes.stream(), builder);
 
         return Commands.literal("remove")
             .then(Commands.argument("name", StringArgumentType.string())
@@ -60,7 +47,7 @@ public class RemoveFromInventorySlotCommand {
         WorldUtils.applyToPlayer(name, context.getSource().getServer(), (player) -> {
             switch (inventoryType) {
                 case "inventory": {
-                    if(player.getInventory().getItem(slot).isEmpty()) {
+                    if (player.getInventory().getItem(slot).isEmpty()) {
                         success.set(false);
                         return;
                     }
@@ -69,35 +56,27 @@ public class RemoveFromInventorySlotCommand {
                     break;
                 }
                 case "equipment": {
-                    if(player.getInventory().getItem(slot+Inventory.INVENTORY_SIZE).isEmpty()) {
+                    if (player.getInventory().getItem(slot + Inventory.INVENTORY_SIZE).isEmpty()) {
                         success.set(false);
                         return;
                     }
-                    text.set(player.getInventory().getItem(slot+Inventory.INVENTORY_SIZE).getDisplayName().copy());
-                    player.getInventory().setItem(slot+Inventory.INVENTORY_SIZE, ItemStack.EMPTY);
+                    text.set(player.getInventory().getItem(slot + Inventory.INVENTORY_SIZE).getDisplayName().copy());
+                    player.getInventory().setItem(slot + Inventory.INVENTORY_SIZE, ItemStack.EMPTY);
                     break;
                 }
                 default: {
-                    if (CrashUtils.curiosLoaded && CuriosSlotTypes.getSlotType(inventoryType) != null) {
-                        ICuriosItemHandler handler = CuriosApi.getCuriosInventory(player).orElse(null);
-                        if(handler.getStacksHandler(inventoryType).get().getStacks().getStackInSlot(slot).isEmpty()) {
-                            success.set(false);
-                            return;
-                        }
-                        text.set(handler.getStacksHandler(inventoryType).get().getStacks().getStackInSlot(slot).getDisplayName().copy());
-                        handler.getStacksHandler(inventoryType).get().getStacks().setStackInSlot(slot, ItemStack.EMPTY);
-                    }
+                    success.set(false);
+                    return;
                 }
             }
             success.set(true);
         });
-        if(success.get()){
-            context.getSource().sendSuccess(()->text("command.inventory.removed", text.get(), name), true);
+        if (success.get()) {
+            context.getSource().sendSuccess(() -> text("command.inventory.removed", text.get(), name), true);
         } else {
-            context.getSource().sendSuccess(()->text("command.inventory.remove_failed", slot), true);
+            context.getSource().sendSuccess(() -> text("command.inventory.remove_failed", slot), true);
         }
 
         return 1;
     }
-
 }

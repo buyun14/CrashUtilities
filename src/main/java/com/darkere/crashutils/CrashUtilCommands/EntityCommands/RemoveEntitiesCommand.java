@@ -70,7 +70,7 @@ public class RemoveEntitiesCommand {
     private static int removeEntities(CommandContext<CommandSourceStack> context, Identifier type) {
         counter = 0;
         List<ServerLevel> worlds = WorldUtils.getWorldsFromDimensionArgument(context);
-        worlds.forEach(world -> world.getEntities().getAll().forEach(entity -> {
+        worlds.forEach(world -> world.getAllEntities().forEach(entity -> {
             if (type == null) {
                 if(!entity.hasCustomName())
                    removeEntity(entity);
@@ -88,7 +88,7 @@ public class RemoveEntitiesCommand {
     private static int removeEntitiesByRegEx(CommandContext<CommandSourceStack> context, String regex) {
         counter = 0;
         List<ServerLevel> worlds = WorldUtils.getWorldsFromDimensionArgument(context);
-        worlds.forEach(world -> world.getEntities().getAll().forEach(entity -> {
+        worlds.forEach(world -> world.getAllEntities().forEach(entity -> {
             boolean remove = false;
             if (regex == null) {
                 remove = !entity.hasCustomName();
@@ -108,7 +108,7 @@ public class RemoveEntitiesCommand {
     private static int removeItems(CommandContext<CommandSourceStack> context, String type) {
         counter = 0;
         List<ServerLevel> worlds = WorldUtils.getWorldsFromDimensionArgument(context);
-        worlds.forEach(world -> world.getEntities().getAll().forEach(entity -> {
+        worlds.forEach(world -> world.getAllEntities().forEach(entity -> {
             if (entity instanceof ItemEntity) {
                 if (type == null)
                    removeEntity(entity);
@@ -123,7 +123,7 @@ public class RemoveEntitiesCommand {
     private static int removeMonsters(CommandContext<CommandSourceStack> context) {
         counter = 0;
         List<ServerLevel> worlds = WorldUtils.getWorldsFromDimensionArgument(context);
-        worlds.forEach(world -> world.getEntities().getAll().forEach(entity -> {
+        worlds.forEach(world -> world.getAllEntities().forEach(entity -> {
             if (entity.getType().getCategory() == MobCategory.MONSTER && !entity.hasCustomName())
                 removeEntity(entity);
         }));

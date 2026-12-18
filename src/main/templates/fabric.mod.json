@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "${mod_id}",
+  "version": "${mod_version}",
+  "name": "${mod_name}",
+  "description": "${mod_description}",
+  "authors": [
+    "${mod_authors}"
+  ],
+  "contact": {
+    "homepage": "https://www.curseforge.com/minecraft/mc-mods/crash-utilities",
+    "sources": "https://github.com/Darkere/CrashUtilities",
+    "issues": "https://github.com/Darkere/CrashUtilities/issues"
+  },
+  "license": "${mod_license}",
+  "icon": "assets/crashutilities/textures/gui/cuscreen.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.darkere.crashutils.CrashUtils"
+    ],
+    "client": [
+      "com.darkere.crashutils.CrashUtilsClient"
+    ]
+  },
+  "accessWidener": "crashutilities.accesswidener",
+  "depends": {
+    "fabricloader": ">=${fabric_loader_version}",
+    "minecraft": "~${minecraft_version}",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}

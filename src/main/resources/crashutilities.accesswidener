@@ -1,0 +1,37 @@
+accessWidener	v2	official
+
+# ChunkMap - loaded chunk enumeration used by the chunk map GUI
+accessible	method	net/minecraft/server/level/ChunkMap	allChunksWithAtLeastStatus	(Lnet/minecraft/world/level/chunk/status/ChunkStatus;)Ljava/util/stream/Stream;
+
+# DistanceManager - ticket lookup for the chunk map GUI
+accessible	field	net/minecraft/server/level/DistanceManager	ticketStorage	Lnet/minecraft/world/level/TicketStorage;
+
+# MinecraftServer - offline player data access
+accessible	field	net/minecraft/server/MinecraftServer	playerDataStorage	Lnet/minecraft/world/level/storage/PlayerDataStorage;
+
+# AbstractWidget - hover state
+accessible	field	net/minecraft/client/gui/components/AbstractWidget	isHovered	Z
+
+# CachedUserNameToIdResolver - player name suggestions
+accessible	class	net/minecraft/server/players/CachedUserNameToIdResolver$GameProfileInfo
+accessible	method	net/minecraft/server/players/CachedUserNameToIdResolver	getTopMRUProfiles	(I)Ljava/util/stream/Stream;
+
+# Level - ticking block entities
+accessible	field	net/minecraft/world/level/Level	blockEntityTickers	Ljava/util/List;
+
+# Entity - moving fake players between dimensions
+accessible	method	net/minecraft/world/entity/Entity	setLevel	(Lnet/minecraft/world/level/Level;)V
+
+# ServerPlayer - manual container opening
+accessible	field	net/minecraft/server/level/ServerPlayer	containerCounter	I
+accessible	method	net/minecraft/server/level/ServerPlayer	nextContainerCounter	()V
+accessible	method	net/minecraft/server/level/ServerPlayer	initMenu	(Lnet/minecraft/world/inventory/AbstractContainerMenu;)V
+
+# AbstractContainerScreen - currently hovered slot for the slot index tooltip
+accessible	field	net/minecraft/client/gui/screens/inventory/AbstractContainerScreen	hoveredSlot	Lnet/minecraft/world/inventory/Slot;
+
+# AbstractButton - button sprites used by CUButton
+accessible	field	net/minecraft/client/gui/components/AbstractButton	SPRITES	Lnet/minecraft/client/gui/components/WidgetSprites;
+
+# PlayerDataStorage - directory holding the player .dat files
+accessible	field	net/minecraft/world/level/storage/PlayerDataStorage	playerDir	Ljava/io/File;

@@ -25,8 +25,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.util.FakePlayer;
-import top.theillusivec4.curios.api.CuriosApi;
+import net.fabricmc.fabric.api.entity.FakePlayer;
 
 import java.util.*;
 import java.util.function.Consumer;
@@ -76,8 +75,6 @@ public class WorldUtils {
             Optional<CompoundTag> nbt = server.playerDataStorage.load(new NameAndId(profile.get()));
             if (nbt.isEmpty()) return false;
             fakePlayer.load(TagValueInput.create(CrashUtils.PROBLEM_COLLECTOR,fakePlayer.registryAccess(),nbt.get()));
-            //hackfix to solve curios not getting initialised for fakeplayers
-            CuriosApi.getCuriosInventory(fakePlayer);
             consumer.accept(fakePlayer);
             server.playerDataStorage.save(fakePlayer);
 
@@ -112,7 +109,7 @@ public class WorldUtils {
             Network.sendToServer(new RemoveEntitiesMessage(world.dimension(), rl, ChunkPos.ZERO, false, force,true));
             return;
         }
-        ((ServerLevel) world).getEntities().getAll().forEach(entity -> {
+        ((ServerLevel) world).getAllEntities().forEach(entity -> {
 
             var rl2 = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType());
             if (!Objects.equals(rl2, rl))
@@ -161,7 +158,7 @@ public class WorldUtils {
             if (chunk.getFullStatus().isOrAfter(FullChunkStatus.BLOCK_TICKING)) {
                 chunk.getBlockEntities().forEach((pos, e) -> {
                     {
-                        if (e.typeHolder().getKey().identifier().equals(rl)) {
+                        if (e.typeHolder().unwrapKey().map(k -> k.identifier().equals(rl)).orElse(false)) {
                             CrashUtils.runNextTick((wld) -> {
                                 if (force) {
                                     level.removeBlockEntity(e.getBlockPos());
@@ -206,7 +203,7 @@ public class WorldUtils {
                 sourcePlayer.sendSystemMessage(text("message.player_not_found"));
             return null;
         }
-        otherPlayer = new FakePlayer(Server.getLevel(Level.OVERWORLD), new GameProfile(profile.id(), profile.name()));
+        otherPlayer = new CustomFakePlayer(Server.getLevel(Level.OVERWORLD), new GameProfile(profile.id(), profile.name()));
         Optional<CompoundTag> nbt = Server.playerDataStorage.load(otherPlayer.nameAndId());
         if (nbt.isEmpty()) {
             if(sourcePlayer != null)
